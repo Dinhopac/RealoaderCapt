@@ -23,7 +23,7 @@ Extensão **Manifest V3** unificada para **Microsoft Edge** e **Google Chrome**,
   - **Dashboard completo** com visão em colunas e tabela, KPIs, histórico de alterações e backup/restauração.
   - Suporte a notificações do navegador e canais externos configuráveis pelo usuário (Webhook / SMS).
 - **Threat Intel OSINT (Integrado)**
-  - Aba dedicada **🛡️ Threat Intel** no popup e menu de contexto ao selecionar qualquer IPv4, IPv6, CIDR (`/29`) ou range na página.
+  - Aba dedicada ** Threat Intel** no popup e menu de contexto ao selecionar qualquer IPv4, IPv6, CIDR (`/29`) ou range na página.
   - **Console Threat Intel** (`threat-intel/console.html`) 100% local com cache, exportação CSV/JSON/PDF e múltiplas fontes públicas (Shodan InternetDB, RDAP, Geolocalização, StopForumSpam, AlienVault OTX, PTR) + suporte a chaves opcionais (VirusTotal, AbuseIPDB, GreyNoise, IBM X-Force) na página de opções.
 
 ---
