@@ -2,28 +2,125 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Painel de Monitoramento &amp; Cliques - ReloaderCapt Pro</title>
+  <title>Painel de Monitoramento &amp; Alertas - ReloaderCapt Pro</title>
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
   <header class="topbar">
     <div>
-      <h1>🛡️ ReloaderCapt Pro — Resumo de Monitoramento &amp; Capturas</h1>
-      <p id="status-feedback">Acompanhe em tempo real todos os elementos clicados (CSS, XPath, Links, Cores, Cards) e ciclos de reload</p>
+      <div class="brand-row">
+        <span class="brand-mark">RC</span>
+        <div>
+          <h1>Central de Monitoramento</h1>
+          <p id="status-feedback">Alertas, histórico diff, capturas e ciclos em tempo real</p>
+        </div>
+      </div>
     </div>
     <div class="topbar-actions">
+      <button id="toggle-channels-btn" class="btn-secondary" type="button" title="Configurar E-mail, SMS (Twilio), Telegram e Webhook">📨 Canais (E-mail/SMS/Webhook)</button>
       <button id="export-json-btn" class="btn-secondary" type="button" title="Exportar backup em JSON">📥 Exportar JSON</button>
       <button id="import-json-btn" class="btn-secondary" type="button" title="Importar backup em JSON">📤 Importar JSON</button>
-      <input id="import-file-input" type="file" accept=".json" style="display:none;">
+      <input id="import-file-input" type="file" accept=".json" aria-label="Selecionar arquivo de backup JSON" style="display:none;">
       <button id="load-demo-btn" class="btn-secondary" type="button" style="border-color:#8b5cf6; color:#c4b5fd;">
-        🧪 Carregar Lista de Teste
+        🧪 Carregar Exemplos
       </button>
       <button id="view-columns-btn" class="btn-secondary active" type="button">🗂️ Visão em Colunas</button>
-      <button id="view-table-btn" class="btn-secondary" type="button">📋 Visão Tabela Completa</button>
+      <button id="view-table-btn" class="btn-secondary" type="button">📋 Visão Tabela</button>
       <button id="start-all-btn" class="btn-success" type="button">▶ Iniciar Todos</button>
       <button id="stop-all-btn" class="btn-danger" type="button">⏹ Parar Todos</button>
     </div>
   </header>
+
+  <!-- PAINEL DE CANAIS EXTERNOS (ESTILO DISTILL: E-MAIL, SMS, WEBHOOK, TELEGRAM) -->
+  <section id="channels-panel" class="channels-panel hidden">
+    <div class="channels-header">
+      <div>
+        <h3>📨 Canais de Alerta Externos (E-mail, SMS, Telegram &amp; Webhook)</h3>
+        <p>Salvos apenas localmente no seu navegador (não são incluídos no backup JSON por segurança).</p>
+      </div>
+      <div class="channels-header-actions">
+        <label class="inline-check">
+          <input id="ch-desktop-enabled" type="checkbox" checked>
+          <span>Notificação do Sistema</span>
+        </label>
+        <label class="inline-field">
+          <span>Cooldown (s):</span>
+          <input id="ch-min-interval" type="number" min="5" value="15" style="width:68px;">
+        </label>
+        <button id="save-channels-btn" class="btn-success" type="button">💾 Salvar Canais</button>
+      </div>
+    </div>
+
+    <div class="channels-grid">
+      <!-- WEBHOOK -->
+      <div class="channel-card">
+        <div class="channel-card-head">
+          <label class="inline-check"><input id="ch-webhook-enabled" type="checkbox"> <strong>🔗 Webhook (Discord / Slack / n8n / Zapier)</strong></label>
+          <button type="button" class="btn-secondary btn-xs" data-test-channel="webhook">Testar</button>
+        </div>
+        <label for="ch-webhook-url">URL do Webhook (HTTPS)</label>
+        <input id="ch-webhook-url" type="url" placeholder="https://discord.com/api/webhooks/... ou https://hooks.slack.com/...">
+      </div>
+
+      <!-- TELEGRAM -->
+      <div class="channel-card">
+        <div class="channel-card-head">
+          <label class="inline-check"><input id="ch-telegram-enabled" type="checkbox"> <strong>✈️ Telegram Bot</strong></label>
+          <button type="button" class="btn-secondary btn-xs" data-test-channel="telegram">Testar</button>
+        </div>
+        <div class="channel-row">
+          <div>
+            <label for="ch-telegram-token">Bot Token</label>
+            <input id="ch-telegram-token" type="password" placeholder="123456:ABC-DEF...">
+          </div>
+          <div>
+            <label for="ch-telegram-chatid">Chat ID</label>
+            <input id="ch-telegram-chatid" type="text" placeholder="Ex: 987654321">
+          </div>
+        </div>
+      </div>
+
+      <!-- E-MAIL VIA WEBHOOK / MAKE / ZAPIER / N8N -->
+      <div class="channel-card">
+        <div class="channel-card-head">
+          <label class="inline-check"><input id="ch-email-enabled" type="checkbox"> <strong>📧 E-mail (Webhook / Make / Zapier / n8n)</strong></label>
+          <button type="button" class="btn-secondary btn-xs" data-test-channel="email">Testar</button>
+        </div>
+        <label for="ch-email-url">Endpoint de E-mail (POST JSON)</label>
+        <input id="ch-email-url" type="url" placeholder="https://hook.us1.make.com/... ou endpoint SMTP/Resend">
+        <label for="ch-email-to">Destinatário (opcional)</label>
+        <input id="ch-email-to" type="email" placeholder="alerta@seudominio.com">
+      </div>
+
+      <!-- SMS VIA TWILIO -->
+      <div class="channel-card">
+        <div class="channel-card-head">
+          <label class="inline-check"><input id="ch-twilio-enabled" type="checkbox"> <strong>📱 SMS (Twilio REST API)</strong></label>
+          <button type="button" class="btn-secondary btn-xs" data-test-channel="sms">Testar</button>
+        </div>
+        <div class="channel-row">
+          <div>
+            <label for="ch-twilio-sid">Account SID</label>
+            <input id="ch-twilio-sid" type="text" placeholder="ACxxxxxxxx...">
+          </div>
+          <div>
+            <label for="ch-twilio-token">Auth Token</label>
+            <input id="ch-twilio-token" type="password" placeholder="Token secreto">
+          </div>
+        </div>
+        <div class="channel-row">
+          <div>
+            <label for="ch-twilio-from">De (Twilio)</label>
+            <input id="ch-twilio-from" type="text" placeholder="+15551234567">
+          </div>
+          <div>
+            <label for="ch-twilio-to">Para (Seu celular)</label>
+            <input id="ch-twilio-to" type="text" placeholder="+5511999999999">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- RESUMO GERAL DO MONITORAMENTO E CLIQUES (KPIs) -->
   <section class="summary-grid">
@@ -38,14 +135,14 @@
       <div>
         <div class="summary-label">🟢 Monitorando Ativamente</div>
         <div id="kpi-running" class="summary-value" style="color: #34d399;">0</div>
-        <div class="summary-sub">Em contagem regressiva agora</div>
+        <div class="summary-sub">Em contagem regressiva ou Vigia</div>
       </div>
     </div>
     <div class="summary-card">
       <div>
         <div class="summary-label">🚨 Alertas Ativos</div>
         <div id="kpi-alerts" class="summary-value" style="color: #f87171;">0</div>
-        <div class="summary-sub">Palavras, Cores ou Cards detectados</div>
+        <div class="summary-sub">Diffs, Palavras, Cores ou Tabelas</div>
       </div>
     </div>
     <div class="summary-card">
@@ -57,34 +154,78 @@
     </div>
   </section>
 
+  <section id="alerts-center" class="alerts-center" aria-live="polite">
+    <div class="alerts-center-header">
+      <div>
+        <span class="alerts-eyebrow">Monitoramento prioritário</span>
+        <h2>Central de Alertas</h2>
+      </div>
+      <div class="alerts-center-status">
+        <span id="alerts-center-dot" class="alerts-center-dot"></span>
+        <span id="alerts-center-status">Nenhum alerta ativo</span>
+      </div>
+    </div>
+    <div id="alerts-center-list" class="alerts-center-list">
+      <div class="alerts-empty">
+        <span class="alerts-empty-icon">✓</span>
+        <div>
+          <strong>Nenhum alerta detectado</strong>
+          <p>Os alertas ativos aparecerão automaticamente neste painel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- FORMULÁRIO RÁPIDO PARA ADICIONAR NOVO MONITORAMENTO -->
   <section class="add-panel">
     <h3>➕ Adicionar Novo Monitoramento Manualmente</h3>
     <div class="form-grid">
       <div>
         <label for="m-name">Nome / Identificação</label>
-        <input id="m-name" type="text" placeholder="Ex: Catálogo de Livros">
+        <input id="m-name" type="text" placeholder="Ex: Tabela de Atendimento">
       </div>
       <div>
         <label for="m-url">URL da Página</label>
-        <input id="m-url" type="text" placeholder="https://books.toscrape.com/">
+        <input id="m-url" type="text" placeholder="https://exemplo.com/painel">
       </div>
       <div>
         <label for="m-selector">Seletor CSS ou XPath</label>
-        <input id="m-selector" type="text" placeholder="Ex: article.product_pod">
+        <input id="m-selector" type="text" placeholder="Ex: table#fila, .preco">
+      </div>
+      <div>
+        <label for="m-exclude">Excluir Seletor (Opcional)</label>
+        <input id="m-exclude" type="text" placeholder="Ex: .relogio, .ads">
       </div>
       <div>
         <label for="m-condition">Modo de Disparo</label>
         <select id="m-condition">
+          <option value="any_change">✨ Qualquer Alteração (Diff)</option>
+          <option value="table_change">📊 Mudança em Tabela (Diff)</option>
           <option value="found">🔍 Palavra / Link Aparecer</option>
           <option value="lost">🚫 Palavra / Link Sumir</option>
+          <option value="not_equals">🔄 Diferente de (!=)</option>
+          <option value="greater_than">📈 Maior que (&gt;)</option>
+          <option value="less_than">📉 Menor que (&lt;)</option>
+          <option value="regex_match">🧩 Regex (Padrão)</option>
           <option value="color_change">🎨 Mudança de Cor</option>
-          <option value="cards_change">🗂️ Slide / Quadro Alterar Card</option>
+          <option value="color_or_word">🎨+🔍 Cor OU Palavra</option>
+          <option value="color_and_word">🎨+🔍 Cor E Palavra</option>
+          <option value="cards_change">🗂️ Alteração de Cards</option>
+          <option value="tag_attr_change">🧬 Atributos da Tag</option>
+          <option value="widget_signal">🎛️ Sinal do Widget</option>
         </select>
       </div>
       <div>
-        <label for="m-keyword">Alvo (Palavra / Cor / Card)</label>
-        <input id="m-keyword" type="text" placeholder="Ex: In stock, Vermelho">
+        <label for="m-keyword">Alvo (Palavra / Valor / Regex)</label>
+        <input id="m-keyword" type="text" placeholder="Ex: Disponível, R$ 100, ^Erro">
+      </div>
+      <div>
+        <label for="m-reload-mode">Modo de Reload</label>
+        <select id="m-reload-mode">
+          <option value="normal">🔄 Padrão</option>
+          <option value="aggressive">⚡ Agressivo (Sem Cache)</option>
+          <option value="stealth">🕵️ Furtivo (Stealth)</option>
+        </select>
       </div>
       <div>
         <label for="m-interval">Intervalo Base (s)</label>
@@ -130,11 +271,11 @@
         <tr>
           <th>Status &amp; Próx. Reload</th>
           <th>Site / URL</th>
-          <th>Clique Capturado (Tag / CSS / XPath)</th>
+          <th>Seletor / Modo</th>
           <th>Cor Base &amp; Cards</th>
           <th>Regra &amp; Alvo</th>
           <th>Ciclos</th>
-          <th>Última Leitura</th>
+          <th>Última Leitura / Diff</th>
           <th>Ações</th>
         </tr>
       </thead>
@@ -142,6 +283,12 @@
     </table>
   </section>
 
-  <script src="js/dashboard.js"></script>
+  <script src="js/shared/shared.js"></script>
+  <script src="js/dashboard/kpis.js"></script>
+  <script src="js/dashboard/backup.js"></script>
+  <script src="js/dashboard/channels.js"></script>
+  <script src="js/dashboard/actions.js"></script>
+  <script src="js/dashboard/render.js"></script>
+  <script src="js/dashboard/dashboard.js"></script>
 </body>
 </html>

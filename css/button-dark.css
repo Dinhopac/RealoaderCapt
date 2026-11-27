@@ -1,0 +1,16 @@
+html.arp-dark-page-mode {
+  filter: invert(0.9) hue-rotate(180deg) contrast(0.96) !important;
+  background-color: #12161f !important;
+}
+
+html.arp-dark-page-mode img,
+html.arp-dark-page-mode video,
+html.arp-dark-page-mode canvas,
+html.arp-dark-page-mode picture,
+html.arp-dark-page-mode svg,
+html.arp-dark-page-mode [style*="background-image"],
+html.arp-dark-page-mode #arp-floating-btn,
+html.arp-dark-page-mode #arp-floating-menu,
+html.arp-dark-page-mode #arp-picker-banner {
+  filter: invert(1) hue-rotate(180deg) !important;
+}

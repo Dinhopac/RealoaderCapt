@@ -1,0 +1,140 @@
+#arp-picker-banner input,
+#arp-picker-banner button {
+  font-size: 11.5px !important;
+}
+
+#arp-picker-banner button:hover {
+  filter: brightness(1.15) !important;
+}
+
+#arp-banner-table-scope button:hover,
+#arp-banner-sentence-words span[data-word-token]:hover {
+  filter: brightness(1.2) !important;
+  transform: translateY(-1px) !important;
+}
+
+.arp-hover-highlight {
+  outline: 2px solid #2563eb !important;
+  outline-offset: -1px !important;
+  background-color: rgba(37, 99, 235, 0.12) !important;
+  cursor: crosshair !important;
+}
+
+/* === CAMADA DE DESTAQUE DINÂMICO ESTILO DISTILL (COMPATÍVEL COM SHADOW DOM) === */
+#arp-distill-overlay-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none !important;
+  z-index: 2147483645 !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.arp-distill-box {
+  position: fixed !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+  border-radius: 2px !important;
+  transition: left 0.04s linear, top 0.04s linear, width 0.04s linear, height 0.04s linear !important;
+}
+
+.arp-distill-box.arp-distill-hover {
+  border: 2px solid #2563eb !important;
+  background: rgba(37, 99, 235, 0.11) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset !important;
+  z-index: 2147483646 !important;
+}
+
+.arp-distill-box.arp-distill-hover.arp-distill-exclude {
+  border-color: #dc2626 !important;
+  background: rgba(220, 38, 38, 0.13) !important;
+}
+
+.arp-distill-box.arp-distill-selected {
+  border: 1.5px solid #27272a !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35) !important;
+  z-index: 2147483645 !important;
+}
+
+.arp-distill-box.arp-distill-excluded {
+  border: 2px solid #b91c1c !important;
+  background: rgba(220, 38, 38, 0.12) !important;
+  z-index: 2147483646 !important;
+}
+
+.arp-distill-controls {
+  position: absolute !important;
+  top: -19px !important;
+  left: -2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 1px !important;
+  pointer-events: auto !important;
+}
+
+.arp-distill-ctrl-btn {
+  width: 18px !important;
+  height: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid #3f3f46 !important;
+  border-radius: 2px !important;
+  background: #27272a !important;
+  color: #f4f4f5 !important;
+  font-family: Consolas, 'Segoe UI', monospace !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+}
+
+.arp-distill-ctrl-btn:hover {
+  background: #2563eb !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+.arp-distill-ctrl-btn.arp-ctrl-rm:hover {
+  background: #dc2626 !important;
+  border-color: #f87171 !important;
+}
+
+.arp-distill-tag {
+  position: absolute !important;
+  left: -2px !important;
+  bottom: -19px !important;
+  max-width: 240px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  background: #27272a !important;
+  color: #f8fafc !important;
+  padding: 1px 6px !important;
+  border-radius: 2px !important;
+  font-family: Consolas, 'Cascadia Code', monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  line-height: 15px !important;
+  letter-spacing: 0.1px !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.38) !important;
+  pointer-events: none !important;
+}
+
+.arp-distill-excluded .arp-distill-tag,
+.arp-distill-hover.arp-distill-exclude .arp-distill-tag {
+  background: #7f1d1d !important;
+  color: #fecaca !important;
+}
+
+.arp-distill-hover .arp-distill-tag {
+  background: #1e3a8a !important;
+  color: #eff6ff !important;
+}

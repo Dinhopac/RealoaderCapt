@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threat Intel Console — Investigação Standalone de IPs</title>
+  <link rel="stylesheet" href="console.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <h1>
+          <img src="../icons/icon-32.png" alt="" class="brand-icon" width="24" height="24">
+          Threat Intel Console
+          <span class="version-pill">Standalone v4.0</span>
+        </h1>
+        <p class="brand-subtitle">Inteligência de ameaças de IPs e ranges (IPv4, IPv6, CIDR e intervalos) executada 100% no navegador — sem servidor local</p>
+      </div>
+      <div class="topbar-meta">
+        <span id="cache-meta" class="meta-chip">Cache local: 0 registro(s)</span>
+        <button id="clear-cache-btn" class="link-btn" type="button" title="Limpar cache local">Limpar cache</button>
+        <button id="open-options-btn" class="link-btn accent-link" type="button">Chaves de API / Opções</button>
+      </div>
+    </header>
+
+    <section id="providers-strip" class="providers-strip" aria-label="Fontes de inteligência">
+      <span class="providers-label">Fontes:</span>
+    </section>
+
+    <section class="panel" aria-label="Consulta de endereços IP">
+      <div class="query-header">
+        <label for="ip-input">Endereços IPv4, IPv6, blocos CIDR (/29) ou Ranges (ex.: 185.220.101.1-5)</label>
+        <span id="ip-counter" class="ip-counter">0 / 25 IPs</span>
+      </div>
+      <textarea
+        id="ip-input"
+        placeholder="Cole IPs, blocos CIDR ou intervalos separados por linha, vírgula ou espaço&#10;Ex.: 8.8.8.8, 185.220.101.1-4, 1.1.1.0/30, 2001:4860:4860::8888"
+        spellcheck="false"
+      ></textarea>
+
+      <div class="query-controls">
+        <div class="control-left">
+          <label class="checkbox-label" for="bypass-cache">
+            <input id="bypass-cache" type="checkbox">
+            <span>Ignorar cache local</span>
+          </label>
+          <label class="checkbox-label" for="hide-inactive">
+            <input id="hide-inactive" type="checkbox" checked>
+            <span>Ocultar fontes sem chave / 401</span>
+          </label>
+          <span class="hint-text">Atalho: Ctrl + Enter</span>
+        </div>
+
+        <div class="control-actions">
+          <button id="sample-btn" type="button">Carregar exemplo</button>
+          <button id="clear-btn" type="button">Limpar</button>
+          <button id="print-btn" type="button" disabled>Imprimir / PDF</button>
+          <button id="export-csv-btn" type="button" disabled>Exportar CSV</button>
+          <button id="export-json-btn" type="button" disabled>Exportar JSON</button>
+          <button id="cancel-btn" class="btn-danger hidden" type="button">Cancelar</button>
+          <button id="scan-btn" class="btn-primary" type="button">Analisar IPs</button>
+        </div>
+      </div>
+
+      <div id="progress-wrap" class="progress-wrap hidden" aria-hidden="true">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <span id="progress-label" class="progress-label">0 / 0</span>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+        Pronto para consulta. As fontes públicas (Shodan InternetDB, RDAP, Geolocalização, StopForumSpam, AlienVault OTX e PTR) funcionam imediatamente.
+      </div>
+    </section>
+
+    <section class="summary-row" aria-label="Resumo do lote">
+      <div class="stat-card">
+        <span class="stat-label">Total no lote</span>
+        <span id="stat-total" class="stat-value">0</span>
+      </div>
+      <div class="stat-card malicious">
+        <span class="stat-label">Maliciosos (Alto/Crítico)</span>
+        <span id="stat-malicious" class="stat-value">0</span>
+      </div>
+      <div class="stat-card suspicious">
+        <span class="stat-label">Suspeitos (Médio)</span>
+        <span id="stat-suspicious" class="stat-value">0</span>
+      </div>
+      <div class="stat-card clean">
+        <span class="stat-label">Limpos / Baixo</span>
+        <span id="stat-clean" class="stat-value">0</span>
+      </div>
+      <div class="stat-card errors">
+        <span class="stat-label">Erros / Privados</span>
+        <span id="stat-errors" class="stat-value">0</span>
+      </div>
+    </section>
+
+    <section id="json-panel" class="panel hidden" aria-label="Saída JSON">
+      <div class="results-toolbar">
+        <strong>Resposta JSON Consolidada</strong>
+        <div class="toolbar-right">
+          <button id="copy-json-btn" type="button">Copiar JSON</button>
+          <button id="close-json-btn" type="button">Fechar visualização JSON</button>
+        </div>
+      </div>
+      <pre id="json-output" class="json-pre"></pre>
+    </section>
+
+    <main class="panel">
+      <div class="results-toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filtrar resultados">
+          <button type="button" class="filter-btn active" data-filter="all">Todos</button>
+          <button type="button" class="filter-btn" data-filter="malicious">Maliciosos</button>
+          <button type="button" class="filter-btn" data-filter="suspicious">Suspeitos</button>
+          <button type="button" class="filter-btn" data-filter="clean">Limpos</button>
+          <button type="button" class="filter-btn" data-filter="error">Erros</button>
+        </div>
+        <div class="toolbar-right">
+          <button id="toggle-json-btn" type="button" disabled>Ver JSON</button>
+          <button id="expand-all-btn" type="button" disabled>Expandir todos</button>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Filtrar por IP, PTR, ASN, país..."
+            aria-label="Filtrar resultados"
+          >
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Endereço IP / PTR</th>
+              <th>Veredito</th>
+              <th>Risco (0–100)</th>
+              <th>Detecções</th>
+              <th>Localização</th>
+              <th>ASN / Organização</th>
+              <th>Resumo consolidado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="console.js"></script>
+</body>
+</html>

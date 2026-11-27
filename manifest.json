@@ -1,11 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "ReloaderCapt - Auto Reload & Monitor Pro",
+  "name": "ReloaderCapt Pro - Auto Reload, Monitor & Threat Intel",
   "short_name": "ReloaderCapt",
-  "version": "3.2.0",
-  "description": "Auto reload inteligente com captura CSS/XPath e monitoramento de alterações em páginas web.",
-  "author": "DnX Software",
-
+  "version": "3.5.0",
+  "description": "Auto Reload furtivo/agressivo, Page Monitor com Diff/Regex/Shadow DOM e Threat Intel OSINT de IPs/CIDR direto no navegador.",
   "minimum_chrome_version": "102",
 
   "permissions": [
@@ -14,64 +12,38 @@
     "storage",
     "scripting",
     "notifications",
-    "alarms"
+    "alarms",
+    "contextMenus"
   ],
 
   "host_permissions": [
-  "https://*/*",
-  "http://*/*"
-],
+    "http://*/*",
+    "https://*/*"
+  ],
+
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
 
   "background": {
-    "service_worker": "js/background.js"
+    "service_worker": "js/background/background.js"
   },
+
+  "options_page": "threat-intel/options.html",
 
   "action": {
     "default_popup": "popup.html",
-    "default_title": "ReloaderCapt Pro",
+    "default_title": "ReloaderCapt - Abrir Controles",
     "default_icon": {
-      "16": "icons/icon16.png",
-      "32": "icons/icon32.png",
-      "48": "icons/icon48.png"
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
     }
   },
-
-  "icons": {
-    "16": "icons/icon16.png",
-    "32": "icons/icon32.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  },
-
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "js/content.js"
-      ],
-      "css": [
-        "css/button.css"
-      ],
-      "run_at": "document_idle"
-    }
-  ],
-
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "dashboard.html",
-        "css/dashboard.css",
-        "js/dashboard.js"
-      ],
-	"matches": [
-  	"http://*/*",
-  	"https://*/*"
-	]
-    }
-  ],
 
   "commands": {
     "reload-now": {
@@ -81,13 +53,12 @@
       },
       "description": "Recarregar a aba atual imediatamente"
     },
-
     "toggle-auto-reload": {
       "suggested_key": {
         "default": "Alt+Shift+A",
         "mac": "Alt+Shift+A"
       },
-      "description": "Ativar ou desativar o Auto Reload na aba atual"
+      "description": "Ativar ou Desativar o Auto Reload na aba atual"
     }
   }
 }

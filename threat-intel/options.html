@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opções — Threat Intel IP Investigator</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #131820;
+      --surface-elevated: #1a212c;
+      --border: #273142;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #388bfd;
+      --accent-hover: #58a6ff;
+      --ok: #56d364;
+      --danger: #ff7b72;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #1e2633;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle { margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--accent-hover);
+    }
+    .privacy-note {
+      background: rgba(56, 139, 253, 0.1);
+      border: 1px solid rgba(56, 139, 253, 0.35);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #c9d1d9;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    label { font-size: 13px; font-weight: 600; }
+    .field-head a {
+      font-size: 11.5px;
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+    .field-head a:hover { text-decoration: underline; }
+    .input-row { display: flex; gap: 8px; }
+    input[type="password"], input[type="text"], input[type="number"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12.5px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .hint { font-size: 11.5px; color: var(--text-muted); }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { background: #212a38; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.toggle-btn { padding: 8px 10px; font-size: 12px; }
+    .status { font-size: 12.5px; min-height: 18px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>
+          <img src="../icons/icon-32.png" alt="" width="24" height="24">
+          Configurações — Threat Intel IP Investigator
+        </h1>
+        <p class="subtitle">Execução 100% local no navegador. Adicione chaves gratuitas para expandir a inteligência de ameaças.</p>
+      </div>
+      <button id="openConsoleBtn" type="button">Abrir Console ↗</button>
+    </header>
+
+    <div class="privacy-note">
+      <strong>Privacidade e Segurança:</strong> Suas chaves de API são armazenadas exclusivamente no armazenamento local do seu navegador (<code>chrome.storage.local</code>) e enviadas apenas diretamente aos servidores oficiais de cada provedor via HTTPS durante a consulta. Nenhum servidor intermediário é usado.
+    </div>
+
+    <section class="card">
+      <h2>Chaves de API Opcionais (Planos Gratuitos Suportados)</h2>
+      <div class="hint">
+        As fontes <strong>Shodan InternetDB, RDAP, Geolocalização (ipwho.is / FreeIPAPI), StopForumSpam, AlienVault OTX (público) e PTR (DoH)</strong> já funcionam sem nenhuma chave.
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="vtApiKey">VirusTotal API v3 Key</label>
+          <a href="https://www.virustotal.com/gui/join-us" target="_blank" rel="noopener noreferrer">Obter chave gratuita ↗</a>
+        </div>
+        <div class="input-row">
+          <input id="vtApiKey" type="password" placeholder="Sua chave x-apikey do VirusTotal" autocomplete="off">
+          <button type="button" class="toggle-btn" data-toggle="vtApiKey">Mostrar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="abuseipdbApiKey">AbuseIPDB API v2 Key</label>
+          <a href="https://www.abuseipdb.com/register" target="_blank" rel="noopener noreferrer">Obter chave gratuita ↗</a>
+        </div>
+        <div class="input-row">
+          <input id="abuseipdbApiKey" type="password" placeholder="Sua chave AbuseIPDB v2" autocomplete="off">
+          <button type="button" class="toggle-btn" data-toggle="abuseipdbApiKey">Mostrar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="otxApiKey">AlienVault OTX API Key</label>
+          <a href="https://otx.alienvault.com/" target="_blank" rel="noopener noreferrer">Obter chave gratuita ↗</a>
+        </div>
+        <div class="input-row">
+          <input id="otxApiKey" type="password" placeholder="Sua chave X-OTX-API-KEY (aumenta cota e detalhes)" autocomplete="off">
+          <button type="button" class="toggle-btn" data-toggle="otxApiKey">Mostrar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="greynoiseApiKey">GreyNoise Community API Key</label>
+          <a href="https://viz.greynoise.io/signup" target="_blank" rel="noopener noreferrer">Obter chave gratuita ↗</a>
+        </div>
+        <div class="input-row">
+          <input id="greynoiseApiKey" type="password" placeholder="Sua chave GreyNoise Community" autocomplete="off">
+          <button type="button" class="toggle-btn" data-toggle="greynoiseApiKey">Mostrar</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-head">
+            <label for="xforceApiKey">IBM X-Force API Key</label>
+            <a href="https://exchange.xforce.ibmcloud.com/" target="_blank" rel="noopener noreferrer">Portal X-Force ↗</a>
+          </div>
+          <div class="input-row">
+            <input id="xforceApiKey" type="password" placeholder="API Key" autocomplete="off">
+            <button type="button" class="toggle-btn" data-toggle="xforceApiKey">Mostrar</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <label for="xforceApiPassword">IBM X-Force API Password</label>
+          </div>
+          <div class="input-row">
+            <input id="xforceApiPassword" type="password" placeholder="API Password" autocomplete="off">
+            <button type="button" class="toggle-btn" data-toggle="xforceApiPassword">Mostrar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="iplocationApiKey">IPLocation.net API v2 Key (opcional)</label>
+          <a href="https://www.iplocation.net/" target="_blank" rel="noopener noreferrer">Site IPLocation ↗</a>
+        </div>
+        <div class="input-row">
+          <input id="iplocationApiKey" type="password" placeholder="Opcional — ipwho.is e FreeIPAPI já operam sem chave" autocomplete="off">
+          <button type="button" class="toggle-btn" data-toggle="iplocationApiKey">Mostrar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Persistência, Cache e Limites de Lote</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="maxBatchSize">Máximo de IPs por lote (1–50)</label>
+          <input id="maxBatchSize" type="number" min="1" max="50" value="25">
+          <span class="hint">Limite de segurança ao expandir ranges CIDR ou intervalos.</span>
+        </div>
+        <div class="field">
+          <label for="cacheTtlHours">Duração do cache fresco (horas)</label>
+          <input id="cacheTtlHours" type="number" min="1" max="168" value="6">
+          <span class="hint">Tempo antes de consultar novamente as APIs.</span>
+        </div>
+        <div class="field">
+          <label for="cacheStaleDays">Retenção para fallback stale (dias)</label>
+          <input id="cacheStaleDays" type="number" min="1" max="30" value="7">
+          <span class="hint">Se uma API retornar 429 ou cair, serve o último dado válido.</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span id="cacheStats" class="hint">Cache local: carregando...</span>
+        <button id="clearCacheBtn" type="button">Limpar cache local</button>
+      </div>
+    </section>
+
+    <div class="actions">
+      <span id="saveStatus" class="status"></span>
+      <div class="btn-group">
+        <button id="saveBtn" class="primary" type="button">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
